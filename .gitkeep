@@ -1,0 +1,3 @@
+New-Item notebooks/.gitkeep -ItemType File
+New-Item src/.gitkeep -ItemType File
+New-Item results/.gitkeep -ItemType File
