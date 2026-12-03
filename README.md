@@ -1,0 +1,112 @@
+﻿# NYC Yellow Taxi Pickups by Zone and Hour
+
+Group 13: Mourid Ibrahim and Ngoyi Ilunga Herve Emmanuel  
+Student IDs: 20243120060 and 20243120090
+
+This project analyses NYC yellow-taxi pickup demand by zone and hour during August and September 2026. It compares weekday and weekend demand and identifies the busiest locations and time periods.
+
+## Analytical question
+
+Which NYC taxi zones have the most yellow-taxi pickups, how does demand change by hour, and how do the busiest zones differ between weekdays and weekends?
+
+## Tools
+
+- Python 3.13.18
+- Apache PySpark 4.0.5
+- pandas 2.2.3
+- NumPy 2.4.6
+- Matplotlib 3.10.0
+- Seaborn 0.13.2
+- GeoPandas 1.2.0
+- PyArrow 23.0.1
+- Google Colab and Google Drive
+
+## Data
+
+The data comes from the NYC Taxi & Limousine Commission (TLC) Trip Record Data:
+
+<https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page>
+
+The project uses:
+
+- `yellow_tripdata_2026-08.parquet`
+- `yellow_tripdata_2026-09.parquet`
+- `taxi_zone_lookup.csv`
+- `taxi_zones.zip` for the maps
+
+The files should be placed in the following Google Drive folder:
+
+```text
+MyDrive/BigData_Final_Project/dataset/
+```
+
+The data was retrieved on 26 November 2026 and is used for academic analysis under the access and usage terms stated by the NYC TLC.
+
+## Repository structure
+
+```text
+.
+├── notebooks/
+│   └── NYC_trips_20243120060_20243120090.ipynb
+├── src/
+│   └── nyc_trips_20243120060_20243120090.py
+├── results/
+│   ├── CSV analysis tables
+│   └── PNG charts and maps
+├── dataset/       # local/runtime input data, not committed
+├── processed/     # generated Parquet output, not committed
+├── requirements.txt
+└── README.md
+```
+
+## How to run the notebook
+
+1. Upload or open the notebook in Google Colab.
+2. Place the required data files in `MyDrive/BigData_Final_Project/dataset/`.
+3. Run the notebook from the first cell to the last cell.
+4. Approve the Google Drive mount when prompted.
+5. The notebook creates the processed data in `processed/` and exports tables, charts, and maps to `results/`.
+
+The notebook starts Spark in local mode and installs the required PySpark and GeoPandas packages in Colab. The `.py` file in `src/` is the exported Python source code for the notebook.
+
+## Processing and analysis
+
+The notebook:
+
+1. Reads the two Parquet trip files and the taxi-zone lookup table.
+2. Selects pickup time and pickup-zone columns.
+3. Removes invalid records and keeps pickups from 1 August through 30 September 2026.
+4. Extracts pickup hour, day of week, day type, and pickup date.
+5. Joins trips to the official taxi-zone lookup.
+6. Counts pickups by zone, hour, and day type.
+7. Calculates average pickups per day for weekdays and weekends.
+8. Produces charts, heatmaps, and taxi-zone maps.
+9. Exports the aggregated results as CSV files.
+
+## Main results
+
+- Raw records: **7,212,760**
+- Cleaned records: **7,212,725**
+- Weekday average: approximately **118,006 pickups per day**
+- Weekend average: approximately **118,804 pickups per day**
+- Busiest overall zone: **JFK Airport**
+- Overall busiest hour: **18:00**, with **504,876 pickups**
+- East Village demand is substantially higher on weekend days than on weekday days.
+
+## Validation
+
+The notebook includes three validation checks:
+
+- The Parquet metadata row count is compared with the Spark row count.
+- JFK Airport pickups in August are independently recalculated with pandas and compared with Spark.
+- The sum of all zone-hour counts is compared with the final cleaned record count.
+
+All three checks pass in the current notebook output.
+
+## Limitations
+
+- Only August and September 2026 are analysed.
+- Labor Day is treated as a weekday.
+- Only yellow taxis are included; green taxis and app-based services are excluded.
+- The analysis describes historical demand and does not predict future demand.
+- Duplicate trips are not removed because only pickup time and pickup location are used, so identical records may represent different trips.
