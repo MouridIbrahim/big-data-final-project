@@ -1,0 +1,6 @@
+streamlit>=1.40
+pandas>=2.2.3
+pyspark==4.0.5
+geopandas>=1.2.0
+folium>=0.17.0
+streamlit-folium>=0.20.0

@@ -1,3 +1,4 @@
+# Spark MLlib is included in PySpark; no separate ML package is required.
 pyspark==4.0.5
 pandas==2.2.3
 numpy==2.4.6
@@ -5,3 +6,8 @@ matplotlib==3.10.0
 seaborn==0.13.2
 geopandas==1.2.0
 pyarrow==23.0.1
+
+# Optional Streamlit dashboard
+streamlit>=1.40
+folium>=0.17.0
+streamlit-folium>=0.20.0

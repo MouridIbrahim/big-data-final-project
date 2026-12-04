@@ -20,6 +20,8 @@ Which NYC taxi zones have the most yellow-taxi pickups, how does demand change b
 - GeoPandas 1.2.0
 - PyArrow 23.0.1
 - Google Colab and Google Drive
+- Streamlit 1.40 or later
+- Folium and Streamlit-Folium for the interactive map
 
 ## Data
 
@@ -52,8 +54,14 @@ The data was retrieved on 26 November 2026 and is used for academic analysis und
 │   └── nyc_trips_20243120060_20243120090.py
 ├── results/
 │   ├── CSV analysis tables
-│   └── PNG charts and maps
+│   ├── PNG charts and maps
+│   └── model-results/      # ML metrics, predictions, and plots
+├── app/
+│   ├── app.py              # optional Streamlit dashboard
+│   └── requirements.txt    # dashboard dependencies
+├── models/                 # saved Spark MLlib models
 ├── dataset/       # local/runtime input data, not committed
+│   └── split/      # optional split-data workspace
 ├── processed/     # generated Parquet output, not committed
 ├── requirements.txt
 └── README.md
@@ -67,7 +75,28 @@ The data was retrieved on 26 November 2026 and is used for academic analysis und
 4. Approve the Google Drive mount when prompted.
 5. The notebook creates the processed data in `processed/` and exports tables, charts, and maps to `results/`.
 
-The notebook starts Spark in local mode and installs the required PySpark and GeoPandas packages in Colab. The `.py` file in `src/` is the exported Python source code for the notebook.
+The notebook starts Spark in local mode and installs the required PySpark and GeoPandas packages in Colab. The `.py` file in `src/` is the exported Python source code for the notebook, including the predictive-modeling code. The train/validation/test split is created by date inside the ML workflow; the `dataset/split/` folder is available as a workspace for any optional split-data files.
+
+## Optional Streamlit dashboard
+
+The `app/app.py` file provides an optional interactive dashboard for exploring the exported results. It is not required to reproduce the notebook analysis or the submitted report.
+
+From the project root, install the dashboard dependencies and start the app:
+
+```bash
+pip install -r app/requirements.txt
+streamlit run app/app.py
+```
+
+The dashboard includes:
+
+- Streamlit-generated pickup-by-hour and busiest-zone charts.
+- A zone explorer with weekday/weekend demand profiles.
+- An interactive Folium taxi-zone map with metric selection, hover tooltips, and map-click information cards.
+- A separate “Highlight a zone” control that only highlights a zone; it is independent of the map-click information card.
+- Manual demand prediction for a selected date, zone, and hour.
+
+The map metrics are based on August–September 2026. Map clicks update only the map fragment, so the rest of the page remains unchanged. The prediction model requires the saved directories in `models/`. If Spark cannot start in a local Windows environment, the dashboard displays a clearly labelled historical zone-hour estimate instead of presenting it as an ML prediction. Running Spark through Linux/WSL avoids the common Windows Hadoop native-library issue.
 
 ## Processing and analysis
 
@@ -82,6 +111,37 @@ The notebook:
 7. Calculates average pickups per day for weekdays and weekends.
 8. Produces charts, heatmaps, and taxi-zone maps.
 9. Exports the aggregated results as CSV files.
+10. Trains and evaluates a Linear Regression baseline and a Random Forest regression model using Spark MLlib.
+
+## Predictive modeling
+
+The notebook predicts the number of yellow-taxi pickups for a specific date, taxi zone, and hour. It creates a complete date-zone-hour table so that zero-pickup combinations are included.
+
+The models use taxi zone, borough, day type, hour, day of week, month, day of month, and cyclical hour features. The data is split chronologically:
+
+```text
+Training:   1–31 August 2026
+Validation: 1–14 September 2026
+Testing:    15–30 September 2026
+```
+
+Two Spark MLlib regression models are compared:
+
+- `LinearRegression` as the baseline.
+- `RandomForestRegressor` as the main model.
+
+The models are evaluated using RMSE, MAE, and R². The notebook also creates metric-comparison, actual-versus-predicted, and residual-distribution plots.
+
+Generated ML outputs are saved in `results/model-results/`:
+
+- `model_metrics.csv`
+- `best_model_hourly_predictions.csv`
+- `actual_vs_predicted_by_hour.png`
+- `model_metrics_comparison.png`
+- `actual_vs_predicted_scatter.png`
+- `prediction_error_diagnostics.png`
+
+Saved Spark MLlib model directories are stored in `models/`.
 
 ## Main results
 
@@ -108,5 +168,8 @@ All three checks pass in the current notebook output.
 - Only August and September 2026 are analysed.
 - Labor Day is treated as a weekday.
 - Only yellow taxis are included; green taxis and app-based services are excluded.
-- The analysis describes historical demand and does not predict future demand.
+- The predictive model is exploratory and should not be treated as a production forecasting system.
+- The model does not include weather, traffic conditions, public events, fares, holidays, or taxi availability.
+- The model predicts pickup demand, not road traffic, travel time, fares, or total transportation demand.
+- Predictions outside August–September 2026 are not validated because those months were not included in the training data.
 - Duplicate trips are not removed because only pickup time and pickup location are used, so identical records may represent different trips.

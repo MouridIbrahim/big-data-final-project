@@ -2,6 +2,9 @@
 dataset/
 processed/
 
+# Models
+models/
+
 # Virtual environments
 .venv/
 venv/
