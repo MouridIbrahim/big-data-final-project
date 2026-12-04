@@ -1,3 +1,4 @@
+# Spark MLlib is included in PySpark; no separate ML package is required.
 pyspark==4.0.5
 pandas==2.2.3
 numpy==2.4.6
