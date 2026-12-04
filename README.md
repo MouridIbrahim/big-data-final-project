@@ -20,6 +20,8 @@ Which NYC taxi zones have the most yellow-taxi pickups, how does demand change b
 - GeoPandas 1.2.0
 - PyArrow 23.0.1
 - Google Colab and Google Drive
+- Streamlit 1.40 or later
+- Folium and Streamlit-Folium for the interactive map
 
 ## Data
 
@@ -54,6 +56,9 @@ The data was retrieved on 26 November 2026 and is used for academic analysis und
 │   ├── CSV analysis tables
 │   ├── PNG charts and maps
 │   └── model-results/      # ML metrics, predictions, and plots
+├── app/
+│   ├── app.py              # optional Streamlit dashboard
+│   └── requirements.txt    # dashboard dependencies
 ├── models/                 # saved Spark MLlib models
 ├── dataset/       # local/runtime input data, not committed
 │   └── split/      # optional split-data workspace
@@ -71,6 +76,27 @@ The data was retrieved on 26 November 2026 and is used for academic analysis und
 5. The notebook creates the processed data in `processed/` and exports tables, charts, and maps to `results/`.
 
 The notebook starts Spark in local mode and installs the required PySpark and GeoPandas packages in Colab. The `.py` file in `src/` is the exported Python source code for the notebook, including the predictive-modeling code. The train/validation/test split is created by date inside the ML workflow; the `dataset/split/` folder is available as a workspace for any optional split-data files.
+
+## Optional Streamlit dashboard
+
+The `app/app.py` file provides an optional interactive dashboard for exploring the exported results. It is not required to reproduce the notebook analysis or the submitted report.
+
+From the project root, install the dashboard dependencies and start the app:
+
+```bash
+pip install -r app/requirements.txt
+streamlit run app/app.py
+```
+
+The dashboard includes:
+
+- Streamlit-generated pickup-by-hour and busiest-zone charts.
+- A zone explorer with weekday/weekend demand profiles.
+- An interactive Folium taxi-zone map with metric selection, hover tooltips, and map-click information cards.
+- A separate “Highlight a zone” control that only highlights a zone; it is independent of the map-click information card.
+- Manual demand prediction for a selected date, zone, and hour.
+
+The map metrics are based on August–September 2026. Map clicks update only the map fragment, so the rest of the page remains unchanged. The prediction model requires the saved directories in `models/`. If Spark cannot start in a local Windows environment, the dashboard displays a clearly labelled historical zone-hour estimate instead of presenting it as an ML prediction. Running Spark through Linux/WSL avoids the common Windows Hadoop native-library issue.
 
 ## Processing and analysis
 
@@ -145,4 +171,5 @@ All three checks pass in the current notebook output.
 - The predictive model is exploratory and should not be treated as a production forecasting system.
 - The model does not include weather, traffic conditions, public events, fares, holidays, or taxi availability.
 - The model predicts pickup demand, not road traffic, travel time, fares, or total transportation demand.
+- Predictions outside August–September 2026 are not validated because those months were not included in the training data.
 - Duplicate trips are not removed because only pickup time and pickup location are used, so identical records may represent different trips.
